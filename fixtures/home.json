@@ -1,0 +1,122 @@
+{
+  "rails": [
+    {
+      "id": "open-movies",
+      "name": "Open Movies",
+      "titles": [
+        {
+          "id": "big-buck-bunny",
+          "name": "Big Buck Bunny",
+          "synopsis": "A giant rabbit takes revenge on three bullying rodents. Blender Foundation open movie.",
+          "year": 2008,
+          "durationSec": 635,
+          "accent": "#3a7d44",
+          "stream": {
+            "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+            "format": "hls"
+          }
+        },
+        {
+          "id": "sintel",
+          "name": "Sintel",
+          "synopsis": "A lone girl searches for the baby dragon she raised. Blender Foundation open movie.",
+          "year": 2010,
+          "durationSec": 888,
+          "accent": "#8c3b2b",
+          "stream": {
+            "url": "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd",
+            "format": "dash"
+          }
+        },
+        {
+          "id": "tears-of-steel",
+          "name": "Tears of Steel",
+          "synopsis": "Scientists in Amsterdam try to rescue the world from robots. Blender Foundation open movie.",
+          "year": 2012,
+          "durationSec": 734,
+          "accent": "#2b4c8c",
+          "stream": {
+            "url": "https://storage.googleapis.com/shaka-demo-assets/tos-ttml/dash.mpd",
+            "format": "dash"
+          }
+        }
+      ]
+    },
+    {
+      "id": "test-streams",
+      "name": "Test Streams",
+      "titles": [
+        {
+          "id": "angel-one-hls",
+          "name": "Angel One (HLS)",
+          "synopsis": "Short multi-bitrate clip for ABR testing, HLS.",
+          "year": 2016,
+          "durationSec": 60,
+          "accent": "#6b4c9a",
+          "stream": {
+            "url": "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8",
+            "format": "hls"
+          }
+        },
+        {
+          "id": "angel-one-dash",
+          "name": "Angel One (DASH)",
+          "synopsis": "Same clip packaged as DASH, for format parity checks.",
+          "year": 2016,
+          "durationSec": 60,
+          "accent": "#9a4c7d",
+          "stream": {
+            "url": "https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd",
+            "format": "dash"
+          }
+        },
+        {
+          "id": "bipbop",
+          "name": "BipBop Test Pattern",
+          "synopsis": "Apple's fMP4 HLS reference stream with multiple renditions.",
+          "year": 2017,
+          "durationSec": 600,
+          "accent": "#8c7a2b",
+          "stream": {
+            "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+            "format": "hls"
+          }
+        },
+        {
+          "id": "frog-prince-ladder",
+          "name": "Frog Prince (per-title, multi-CDN)",
+          "synopsis": "Per-title VMAF ladder (5 rungs, 540p to 1080p) served from two CDNs with DASH content steering.",
+          "year": 2026,
+          "durationSec": 4,
+          "accent": "#2b6b8c",
+          "stream": {
+            "url": "http://localhost:8091/frog-prince-ladder/manifest.mpd",
+            "format": "dash"
+          }
+        }
+      ]
+    },
+    {
+      "id": "protected",
+      "name": "Protected (DRM)",
+      "titles": [
+        {
+          "id": "frog-prince",
+          "name": "The Frog Prince",
+          "synopsis": "An 8 s clip from our own Storyforge render, CENC-encrypted. Plays only with a key from fc-drm-server.",
+          "year": 2026,
+          "durationSec": 8,
+          "accent": "#2b8c6b",
+          "stream": {
+            "url": "http://localhost:8091/frog-prince-cenc/manifest.mpd",
+            "format": "dash",
+            "drm": {
+              "scheme": "clearkey",
+              "licenseUrl": "http://localhost:8090/v1/license/clearkey"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

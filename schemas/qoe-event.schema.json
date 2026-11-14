@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fire-channel/schemas/qoe-event.schema.json",
+  "title": "QoE event",
+  "description": "One playback-quality or engagement event. Every client emits the same shape so platforms compare in one dashboard. Model: docs/architecture.md §2 in the hub.",
+  "type": "object",
+  "required": ["type", "sessionId", "titleId", "platform", "tsMs"],
+  "properties": {
+    "type": {
+      "enum": [
+        "session_start", "first_frame", "exit_before_start",
+        "rebuffer_start", "rebuffer_end", "bitrate_change", "error",
+        "seek_start", "seek_end", "pause", "resume",
+        "heartbeat", "state_change", "session_end"
+      ]
+    },
+    "sessionId": { "type": "string", "minLength": 8 },
+    "titleId": { "type": "string" },
+    "platform": { "enum": ["firetv", "roku", "webos", "android", "ios"] },
+    "tsMs": { "type": "integer", "description": "Client epoch milliseconds" },
+    "startupMs": { "type": "integer", "minimum": 0, "description": "first_frame only: play request to first rendered frame (TTFF)" },
+    "bitrateKbps": { "type": "integer", "minimum": 0 },
+    "errorCode": { "type": "string" },
+    "positionSec": { "type": "number", "minimum": 0, "description": "Playhead position in seconds" },
+    "engagement": { "enum": ["active", "passive", "abandoned"], "description": "active: recent remote input; passive: playing with no input for N min; abandoned: playing with nobody present" },
+    "lastInputMs": { "type": "integer", "minimum": 0, "description": "Milliseconds since the last remote key press" },
+    "endReason": { "enum": ["back", "app_exit", "title_change", "error", "abandoned", "completed"] }
+  },
+  "allOf": [
+    { "if": { "properties": { "type": { "const": "heartbeat" } } }, "then": { "required": ["positionSec", "engagement"] } },
+    { "if": { "properties": { "type": { "const": "state_change" } } }, "then": { "required": ["engagement"] } },
+    { "if": { "properties": { "type": { "const": "session_end" } } }, "then": { "required": ["endReason"] } }
+  ],
+  "additionalProperties": false
+}

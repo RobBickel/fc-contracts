@@ -1,0 +1,26 @@
+{
+  "name": "@fire-channel/contracts",
+  "version": "0.1.0",
+  "description": "fire_channel API specs, event schemas and fixtures",
+  "private": true,
+  "files": [
+    "openapi",
+    "schemas",
+    "fixtures"
+  ],
+  "exports": {
+    "./fixtures/home.json": "./fixtures/home.json",
+    "./schemas/*": "./schemas/*",
+    "./openapi/*": "./openapi/*"
+  },
+  "scripts": {
+    "lint": "redocly lint openapi/catalog.yaml openapi/drm.yaml openapi/qoe-ingest.yaml",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "@redocly/cli": "1.25.15",
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "yaml": "2.6.1"
+  }
+}

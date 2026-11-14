@@ -1,0 +1,188 @@
+{
+  "titleId": "frog-prince",
+  "sample": {
+    "start": 20.0,
+    "duration": 10.0
+  },
+  "candidates": [
+    {
+      "height": 360,
+      "kbps": 400,
+      "vmaf": 41.1
+    },
+    {
+      "height": 360,
+      "kbps": 800,
+      "vmaf": 55.62
+    },
+    {
+      "height": 360,
+      "kbps": 1600,
+      "vmaf": 67.5
+    },
+    {
+      "height": 360,
+      "kbps": 3000,
+      "vmaf": 73.74
+    },
+    {
+      "height": 360,
+      "kbps": 5000,
+      "vmaf": 76.23
+    },
+    {
+      "height": 360,
+      "kbps": 8000,
+      "vmaf": 77.26
+    },
+    {
+      "height": 540,
+      "kbps": 400,
+      "vmaf": 42.37
+    },
+    {
+      "height": 540,
+      "kbps": 800,
+      "vmaf": 58.87
+    },
+    {
+      "height": 540,
+      "kbps": 1600,
+      "vmaf": 73.15
+    },
+    {
+      "height": 540,
+      "kbps": 3000,
+      "vmaf": 81.34
+    },
+    {
+      "height": 540,
+      "kbps": 5000,
+      "vmaf": 85.13
+    },
+    {
+      "height": 540,
+      "kbps": 8000,
+      "vmaf": 87.06
+    },
+    {
+      "height": 720,
+      "kbps": 400,
+      "vmaf": 40.9
+    },
+    {
+      "height": 720,
+      "kbps": 800,
+      "vmaf": 57.6
+    },
+    {
+      "height": 720,
+      "kbps": 1600,
+      "vmaf": 72.69
+    },
+    {
+      "height": 720,
+      "kbps": 3000,
+      "vmaf": 81.97
+    },
+    {
+      "height": 720,
+      "kbps": 5000,
+      "vmaf": 86.58
+    },
+    {
+      "height": 720,
+      "kbps": 8000,
+      "vmaf": 88.97
+    },
+    {
+      "height": 1080,
+      "kbps": 400,
+      "vmaf": 36.56
+    },
+    {
+      "height": 1080,
+      "kbps": 800,
+      "vmaf": 54.89
+    },
+    {
+      "height": 1080,
+      "kbps": 1600,
+      "vmaf": 70.6
+    },
+    {
+      "height": 1080,
+      "kbps": 3000,
+      "vmaf": 81.58
+    },
+    {
+      "height": 1080,
+      "kbps": 5000,
+      "vmaf": 87.32
+    },
+    {
+      "height": 1080,
+      "kbps": 8000,
+      "vmaf": 90.68
+    }
+  ],
+  "hull": [
+    {
+      "height": 540,
+      "kbps": 400,
+      "vmaf": 42.37
+    },
+    {
+      "height": 540,
+      "kbps": 800,
+      "vmaf": 58.87
+    },
+    {
+      "height": 540,
+      "kbps": 1600,
+      "vmaf": 73.15
+    },
+    {
+      "height": 720,
+      "kbps": 3000,
+      "vmaf": 81.97
+    },
+    {
+      "height": 1080,
+      "kbps": 5000,
+      "vmaf": 87.32
+    },
+    {
+      "height": 1080,
+      "kbps": 8000,
+      "vmaf": 90.68
+    }
+  ],
+  "ladder": [
+    {
+      "height": 540,
+      "kbps": 400,
+      "vmaf": 42.37
+    },
+    {
+      "height": 540,
+      "kbps": 800,
+      "vmaf": 58.87
+    },
+    {
+      "height": 540,
+      "kbps": 1600,
+      "vmaf": 73.15
+    },
+    {
+      "height": 720,
+      "kbps": 3000,
+      "vmaf": 81.97
+    },
+    {
+      "height": 1080,
+      "kbps": 8000,
+      "vmaf": 90.68
+    }
+  ]
+}

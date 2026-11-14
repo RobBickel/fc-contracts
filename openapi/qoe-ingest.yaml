@@ -1,0 +1,87 @@
+openapi: 3.1.0
+info:
+  title: fire_channel QoE Ingest API
+  version: 0.1.0
+  description: |
+    Receives QoE and engagement events (schemas/qoe-event.schema.json) from every client, and serves the
+    aggregates used for content ROI and QoE dashboards (docs/architecture.md §2). Not used for recommendations.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: http://localhost:8092
+    description: Local development
+# Events carry only pseudonymous session IDs; ingestion is unauthenticated in dev. Production adds a client token.
+security: []
+paths:
+  /v1/events:
+    post:
+      operationId: ingestEvents
+      summary: Ingest a batch of QoE events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: array, maxItems: 500, items: { type: object } }
+      responses:
+        "202":
+          description: Accepted. Invalid events are counted and dropped, never stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted, rejected]
+                properties: { accepted: { type: integer }, rejected: { type: integer } }
+        "400": { description: "Not a JSON array, or more than 500 events" }
+  /v1/reports/titles/{titleId}/dropoff:
+    get:
+      operationId: dropoff
+      summary: Share of sessions still watching at each point of the title (survival curve)
+      parameters:
+        - { name: titleId, in: path, required: true, schema: { type: string } }
+        - { name: bucketSec, in: query, required: false, schema: { type: integer, minimum: 1, default: 10 } }
+      responses:
+        "200":
+          description: Curve
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [titleId, sessions, points]
+                properties:
+                  titleId: { type: string }
+                  sessions: { type: integer }
+                  points:
+                    type: array
+                    items: { type: object, required: [atSec, share], properties: { atSec: { type: integer }, share: { type: number } } }
+  /v1/reports/qoe:
+    get:
+      operationId: qoeSummary
+      summary: QoE by platform
+      responses:
+        "200":
+          description: Summary rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [platform, sessions]
+                  properties:
+                    platform: { type: string }
+                    sessions: { type: integer }
+                    ttffP50Ms: { type: number }
+                    ttffP95Ms: { type: number }
+                    exitBeforeStartRate: { type: number }
+                    rebufferRatio: { type: number }
+  /metrics:
+    get:
+      operationId: metrics
+      summary: Prometheus exposition for Grafana
+      responses:
+        "200": { description: Prometheus text format, content: { text/plain: { schema: { type: string } } } }
+  /health:
+    get:
+      operationId: health
+      summary: Liveness
+      responses:
+        "200": { description: Healthy, content: { application/json: { schema: { type: object, properties: { status: { type: string } } } } } }

@@ -1,0 +1,73 @@
+openapi: 3.1.0
+info:
+  title: fire_channel Catalog API
+  version: 0.1.0
+  description: Home-screen rails and title metadata for every fire_channel client.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: http://localhost:8080
+    description: Local development
+# The catalog is public, read-only metadata; entitlement is enforced at license time by fc-drm-server.
+security: []
+paths:
+  /v1/home:
+    get:
+      operationId: getHome
+      summary: Home screen rails, in display order
+      responses:
+        "200":
+          description: Home screen
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Home" }
+        "429": { description: Rate limited; clients back off and keep the cached home screen }
+  /v1/titles/{id}:
+    get:
+      operationId: getTitle
+      summary: One title's metadata and stream
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: One title
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Title" }
+        "404": { description: Unknown title }
+components:
+  schemas:
+    Home:
+      type: object
+      required: [rails]
+      properties:
+        rails: { type: array, items: { $ref: "#/components/schemas/Rail" } }
+    Rail:
+      type: object
+      required: [id, name, titles]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        titles: { type: array, items: { $ref: "#/components/schemas/Title" } }
+    Title:
+      type: object
+      required: [id, name, synopsis, year, durationSec, accent, stream]
+      properties:
+        id: { type: string, pattern: "^[a-z0-9-]+$" }
+        name: { type: string }
+        synopsis: { type: string }
+        year: { type: integer }
+        durationSec: { type: integer, minimum: 1 }
+        accent: { type: string, pattern: "^#[0-9a-fA-F]{6}$", description: Tile colour until real artwork exists }
+        stream: { $ref: "#/components/schemas/Stream" }
+    Stream:
+      type: object
+      required: [url, format]
+      properties:
+        url: { type: string, format: uri }
+        format: { type: string, enum: [hls, dash] }
+        drm:
+          type: object
+          required: [scheme, licenseUrl]
+          properties:
+            scheme: { type: string, enum: [widevine, playready, fairplay, clearkey] }
+            licenseUrl: { type: string, format: uri }

@@ -1,0 +1,175 @@
+openapi: 3.1.0
+info:
+  title: fire_channel DRM License API
+  version: 0.1.0
+  description: |
+    License issuance, renewal and health for fc-drm-server. See docs/architecture.md §3 in the hub.
+    ClearKey uses the W3C EME ClearKey JSON format, so Shaka (web) and Media3 (Android/Fire TV) talk to it unmodified.
+    Widevine/PlayReady/FairPlay endpoints are added when we have provider credentials.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: http://localhost:8090
+    description: Local development
+security:
+  - entitlement: []
+paths:
+  /v1/license/clearkey:
+    post:
+      operationId: issueClearKeyLicense
+      summary: Issue a ClearKey license for the requested key IDs
+      description: |
+        Grants only the keys this session is entitled to and whose tier the client's security level allows.
+        Creates or refreshes the session's lease, which counts toward the account's concurrent-stream limit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClearKeyRequest" }
+      responses:
+        "200":
+          description: License (W3C ClearKey JSON Web Key Set)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClearKeyLicense" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+  /v1/license/renew:
+    post:
+      operationId: renewLicense
+      summary: Renew the session's lease (playback is continuing) and report consumption since the last report
+      description: |
+        The body is optional for compatibility. When present, it is recorded in the hash-chained audit log as the
+        client's consumption claim. Royalty reports credit min(client-claimed played time, server-witnessed session time).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsageReport" }
+      responses:
+        "200":
+          description: Lease renewed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Lease" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/license/release:
+    post:
+      operationId: releaseLicense
+      summary: End the session, report final consumption, and free its concurrent-stream slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReleaseReport" }
+      responses:
+        "204": { description: Released }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /dev/v1/entitlements:
+    post:
+      operationId: devIssueEntitlement
+      summary: "DEV ONLY (DRM_ENV=dev): mint an entitlement token. Stand-in for the entitlement service; absent in production."
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [titleId, sessionId]
+              properties:
+                titleId: { type: string }
+                sessionId: { type: string }
+                accountRef: { type: string }
+                territory: { type: string }
+                deviceId: { type: string }
+      responses:
+        "200":
+          description: Token
+          content:
+            application/json:
+              schema: { type: object, required: [token], properties: { token: { type: string } } }
+        "400": { $ref: "#/components/responses/Problem" }
+  /health:
+    get:
+      operationId: health
+      summary: Liveness and readiness
+      security: []
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties: { status: { type: string, enum: [ok] } }
+components:
+  securitySchemes:
+    entitlement:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT (HS256). Claims sub (pseudonymous account), dev, tid (title), sid (session), exp, ter (ISO 3166-1 alpha-2 territory from the entitlement service; used for royalty reporting)
+  responses:
+    Problem:
+      description: Error, RFC 9457 problem details
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    ClearKeyRequest:
+      type: object
+      required: [kids]
+      properties:
+        kids: { type: array, minItems: 1, items: { $ref: "#/components/schemas/B64Url" } }
+        type: { type: string, enum: [temporary, persistent-license] }
+    ClearKeyLicense:
+      type: object
+      required: [keys, type]
+      properties:
+        keys:
+          type: array
+          items:
+            type: object
+            required: [kty, kid, k]
+            properties:
+              kty: { type: string, enum: [oct] }
+              kid: { $ref: "#/components/schemas/B64Url" }
+              k: { $ref: "#/components/schemas/B64Url" }
+        type: { type: string, enum: [temporary] }
+    UsageReport:
+      type: object
+      required: [playedSec]
+      properties:
+        positionSec: { type: number, minimum: 0, description: Playhead at the time of the report }
+        playedSec: { type: number, minimum: 0, description: "Seconds of content actually played since the previous report (excludes paused, seeking, buffering)" }
+        engagement: { type: string, enum: [active, passive, abandoned], description: Engagement state the played seconds are attributed to }
+    ReleaseReport:
+      allOf:
+        - $ref: "#/components/schemas/UsageReport"
+        - type: object
+          required: [endReason]
+          properties:
+            endReason: { type: string, enum: [back, app_exit, title_change, error, abandoned, completed] }
+    Lease:
+      type: object
+      required: [sessionId, expiresAt]
+      properties:
+        sessionId: { type: string }
+        expiresAt: { type: string, format: date-time }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string, description: "One of: bad_request, unauthenticated, not_entitled, tier_not_allowed, concurrency_limit, unknown_session" }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+    B64Url:
+      type: string
+      pattern: "^[A-Za-z0-9_-]+$"
+      description: Base64url without padding (16-byte key IDs and keys encode to 22 chars)
