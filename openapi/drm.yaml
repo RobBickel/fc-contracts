@@ -5,14 +5,40 @@ info:
   description: |
     License issuance, renewal and health for fc-drm-server. See docs/architecture.md §3 in the hub.
     ClearKey uses the W3C EME ClearKey JSON format, so Shaka (web) and Media3 (Android/Fire TV) talk to it unmodified.
-    Widevine/PlayReady/FairPlay endpoints are added when we have provider credentials.
+    Widevine is proxied: after our checks the challenge goes to the title's upstream Widevine license server (dev: Google's
+    public test proxy for Google's demo content). PlayReady/FairPlay endpoints are added when we have provider credentials.
   license: { name: PolyForm Noncommercial 1.0.0, identifier: PolyForm-Noncommercial-1.0.0 }
 servers:
   - url: http://localhost:8090
     description: Local development
 security:
   - entitlement: []
+  - entitlementQuery: []
 paths:
+  /v1/license/widevine:
+    post:
+      operationId: proxyWidevineLicense
+      summary: Check entitlement, tier and stream limit, then forward the Widevine challenge to the title's upstream
+      description: |
+        The body is the player's opaque Widevine challenge and is forwarded byte for byte; the response is the upstream
+        license. The 2-byte service-certificate request (08 04) is forwarded without taking a stream slot. The client's
+        security level isn't parsed from the challenge yet, so it's treated as software (SD keys only). A granted license
+        creates the session's lease; renew and release work as for ClearKey. An upstream failure frees the slot.
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "200":
+          description: Widevine license from the upstream server
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "502": { $ref: "#/components/responses/Problem" }
   /v1/license/clearkey:
     post:
       operationId: issueClearKeyLicense
@@ -114,6 +140,11 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT (HS256). Claims sub (pseudonymous account), dev, tid (title), sid (session), exp, ter (ISO 3166-1 alpha-2 territory from the entitlement service; used for royalty reporting)
+    entitlementQuery:
+      type: apiKey
+      in: query
+      name: token
+      description: The same token in the license URL, for players that can only add headers to every request (Roku sends content headers to the CDN with each segment, so a header token would leak into CDN logs).
   responses:
     Problem:
       description: Error, RFC 9457 problem details
