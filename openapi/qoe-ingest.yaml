@@ -91,7 +91,7 @@ paths:
                     sessions: { type: integer, description: Sessions with at least 1 s watched }
                     hook: { type: [number, "null"] }
                     completion: { type: [number, "null"] }
-                    avgViewed: { type: [number, "null"], description: "Needs the runtime; null here (the catalog has it)" }
+                    avgWatchedSec: { type: [number, "null"], description: "Average seconds watched; the catalog divides by the runtime it holds" }
                     problemRate: { type: [number, "null"] }
   /v1/reports/qoe:
     get:
