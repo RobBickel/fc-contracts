@@ -6,7 +6,7 @@ info:
     License issuance, renewal and health for fc-drm-server. See docs/architecture.md §3 in the hub.
     ClearKey uses the W3C EME ClearKey JSON format, so Shaka (web) and Media3 (Android/Fire TV) talk to it unmodified.
     Widevine/PlayReady/FairPlay endpoints are added when we have provider credentials.
-  license: { name: MIT, identifier: MIT }
+  license: { name: PolyForm Noncommercial 1.0.0, identifier: PolyForm-Noncommercial-1.0.0 }
 servers:
   - url: http://localhost:8090
     description: Local development
