@@ -1,22 +1,36 @@
 openapi: 3.1.0
 info:
   title: fire_channel Watch Progress API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Per-viewer watch progress (architecture §4 and §6.1c in the hub): where the viewer stopped, so they can resume, and
     which episode of a series to play next. It records what the viewer did; it never recommends.
     - Clients write a position on pause, on exit and every 30 s of playback. Progress is not derived from QoE events,
       and QoE, royalty and recommendation data are never derived from it.
-    - Keyed by the viewer's accountRef (from the session token), visible only to that viewer, deletable by them, deleted
-      with the account, never shared.
+    - Keyed by the viewer's accountRef (from the token), visible only to that viewer, deletable by them, deleted with
+      the account, never shared.
+    - Until viewer accounts exist, the account is the device (decision 005): a device registers once with
+      POST /v1/devices and keeps the signed token it gets. Accounts will take over a device's history when they arrive.
     - Episode order comes from the catalog's read API (catalog.yaml), so only released episodes are ever chosen.
   license: { name: PolyForm Noncommercial 1.0.0, identifier: PolyForm-Noncommercial-1.0.0 }
 servers:
-  - url: http://localhost:8093
+  - url: http://localhost:8096
     description: Local development
 security:
   - viewer: []
 paths:
+  /v1/devices:
+    post:
+      operationId: registerDevice
+      summary: Register a device; its token is the account until viewer accounts exist (decision 005)
+      security: []
+      responses:
+        "201":
+          description: A new device account and its token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeviceToken" }
+        "429": { description: "Too many registrations from this address" }
   /v1/progress:
     delete:
       operationId: clearProgress
@@ -71,7 +85,7 @@ paths:
         "404": { description: "Unknown series, or no released episodes" }
 components:
   securitySchemes:
-    viewer: { type: http, scheme: bearer, description: "Viewer session token; the service derives accountRef from it" }
+    viewer: { type: http, scheme: bearer, description: "Device token from POST /v1/devices (later a viewer session token); the service derives accountRef from it" }
   responses:
     Problem:
       description: Error, RFC 9457 problem details
@@ -82,6 +96,11 @@ components:
             required: [type, title, status]
             properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string } }
   schemas:
+    DeviceToken:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, description: "Opaque and signed; keep it (on Roku, in the registry)" }
     ProgressReport:
       type: object
       required: [positionSec, durationSec]

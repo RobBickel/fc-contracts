@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2026-12-18)
+
+`progress.yaml` 0.2.0 (additive): `POST /v1/devices` registers a device and returns its token, the account until
+viewer accounts exist (decision 005); local port 8096 (8093 is the stream host's).
+
 ## 0.3.0 (2026-12-18)
 
 Added (no breaking changes): `ingest.yaml` (fc-ingest's job status API and scan trigger) and

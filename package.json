@@ -1,6 +1,6 @@
 {
   "name": "@fire-channel/contracts",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "fire_channel API specs, event schemas and fixtures",
   "private": true,
   "files": [

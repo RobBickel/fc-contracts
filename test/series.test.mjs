@@ -71,3 +71,13 @@ test("watch progress: a position report, and the episode to play next", () => {
   assert.ok(next({ titleId: "open-movies-s1e1", resumeSec: 312.5, reason: "resume" }), errors(next));
   assert.equal(next({ titleId: "x", resumeSec: 0, reason: "recommended" }), false, "progress never recommends");
 });
+
+test("progress: a device registers and gets a token; positions are reported with it", () => {
+  const spec = parse(readFileSync(new URL("../openapi/progress.yaml", import.meta.url), "utf8"));
+  const reg = spec.paths["/v1/devices"]?.post;
+  assert.ok(reg, "POST /v1/devices exists");
+  assert.deepEqual(reg.security, [], "registering needs no token (it's how a device gets one)");
+  const v = schema("progress#/components/schemas/DeviceToken");
+  assert.ok(v({ token: "v1.abc.def" }), errors(v));
+  assert.equal(v({}), false);
+});
