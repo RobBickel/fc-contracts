@@ -1,0 +1,164 @@
+openapi: 3.1.0
+info:
+  title: fire_channel Catalog Admin API
+  version: 0.1.0
+  description: |
+    Administers the catalog (docs/architecture.md §6 in the hub): titles, their workflow status and history, and rails.
+    The read API apps use is catalog.yaml; it only ever returns published titles. Stage 1 uses one admin token; roles
+    (creator, reviewer, rights & legal, ad ops, catalog editor, admin; §6.3) come with the admin UI.
+  license: { name: PolyForm Noncommercial 1.0.0, identifier: PolyForm-Noncommercial-1.0.0 }
+servers:
+  - url: http://localhost:8097
+    description: Local development
+security:
+  - admin: []
+paths:
+  /admin/v1/titles:
+    get:
+      operationId: listTitles
+      summary: Every title in every state
+      responses:
+        "200":
+          description: Titles
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/TitleRecord" } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /admin/v1/titles/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[a-z0-9-]+$" } }
+    get:
+      operationId: getTitleRecord
+      summary: One title with its status
+      responses:
+        "200":
+          description: Title record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TitleRecord" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: upsertTitle
+      summary: Create a title (status received) or update its metadata (status unchanged)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "catalog.yaml#/components/schemas/Title" }
+      responses:
+        "200":
+          description: Title record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TitleRecord" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+  /admin/v1/titles/{id}/transitions:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: transitionTitle
+      summary: Move a title through the workflow
+      description: |
+        received → processing → in_review → approved → published ⇄ unpublished; processing → failed → processing;
+        in_review → rejected → in_review; published → taken_down → published (restored). Anything else is a 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to]
+              properties:
+                to: { $ref: "#/components/schemas/Status" }
+                reason: { type: string }
+      responses:
+        "200":
+          description: Title record after the transition
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TitleRecord" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /admin/v1/titles/{id}/history:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: titleHistory
+      summary: Every status change, oldest first, with actor and reason
+      responses:
+        "200":
+          description: Transitions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Transition" } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /admin/v1/rails:
+    get:
+      operationId: listRails
+      summary: Rails in display order
+      responses:
+        "200":
+          description: Rails
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Rail" } }
+        "401": { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: setRails
+      summary: Replace the rails (order matters); unpublished titles in them are skipped when serving
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: array, items: { $ref: "#/components/schemas/Rail" } }
+      responses:
+        "200":
+          description: Rails as stored
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Rail" } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    admin: { type: http, scheme: bearer, description: Admin token (stage 1). Replaced by user sessions with roles. }
+  responses:
+    Problem:
+      description: Error, RFC 9457 problem details
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [type, title, status]
+            properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string } }
+  schemas:
+    Status: { type: string, enum: [received, processing, failed, in_review, approved, rejected, published, unpublished, taken_down] }
+    TitleRecord:
+      type: object
+      required: [title, status, source, updatedAt]
+      properties:
+        title: { $ref: "catalog.yaml#/components/schemas/Title" }
+        status: { $ref: "#/components/schemas/Status" }
+        source: { type: string, description: "Where it came from: seed, admin, a watch folder, an upload source" }
+        updatedAt: { type: string, format: date-time }
+    Transition:
+      type: object
+      required: [titleId, to, actor, ts]
+      properties:
+        titleId: { type: string }
+        from: { $ref: "#/components/schemas/Status" }
+        to: { $ref: "#/components/schemas/Status" }
+        actor: { type: string }
+        reason: { type: string }
+        ts: { type: string, format: date-time }
+    Rail:
+      type: object
+      required: [id, name, titleIds]
+      properties:
+        id: { type: string, pattern: "^[a-z0-9-]+$" }
+        name: { type: string }
+        titleIds: { type: array, items: { type: string } }

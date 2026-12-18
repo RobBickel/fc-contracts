@@ -14,7 +14,7 @@
     "./openapi/*": "./openapi/*"
   },
   "scripts": {
-    "lint": "redocly lint openapi/catalog.yaml openapi/drm.yaml openapi/qoe-ingest.yaml",
+    "lint": "redocly lint openapi/catalog.yaml openapi/catalog-admin.yaml openapi/drm.yaml openapi/qoe-ingest.yaml",
     "test": "node --test test/"
   },
   "devDependencies": {
