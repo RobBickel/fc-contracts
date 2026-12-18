@@ -149,7 +149,7 @@ paths:
                   required: [season, episodes, released, scheduled]
                   properties:
                     season: { type: integer, minimum: 0 }
-                    episodes: { type: integer, description: All episodes, any status }
+                    episodes: { type: integer, description: "All episodes, any status" }
                     released: { type: integer, description: "Published and available now" }
                     scheduled: { type: integer, description: "Published, available later" }
         "401": { $ref: "#/components/responses/Problem" }
