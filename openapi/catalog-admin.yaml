@@ -260,7 +260,7 @@ components:
             yearFrom: { type: integer }
             yearTo: { type: integer }
         titleIds: { type: array, items: { type: string }, description: "Editorial rails, in editorial order" }
-        ranking: { type: string, enum: [trending, newest, most_completed, editorial], description: "trending = views over the last 30 days; most_completed needs enough viewing to measure; editorial = the titleIds order" }
+        ranking: { type: string, enum: [trending, newest, most_completed, editorial], description: "trending = views over the last 30 days; newest = year, then release on this service (a series takes its latest released episode, except in a rail with yearTo, where every title ranks by its own year); most_completed needs enough viewing to measure; editorial = the titleIds order" }
         pins:
           type: array
           items: { type: object, required: [titleId, position], properties: { titleId: { type: string }, position: { type: integer, minimum: 1 } } }
