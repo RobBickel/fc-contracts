@@ -102,3 +102,41 @@ paths:
       summary: Liveness
       responses:
         "200": { description: Healthy, content: { application/json: { schema: { type: object, properties: { status: { type: string } } } } } }
+components:
+  schemas:
+    CreatorReport:
+      type: object
+      required: [titleId, runtimeSec, minSessions, insufficientData, plays, starts, sessions, exits, bucketSec, dropoffMoments]
+      properties:
+        titleId: { type: string }
+        runtimeSec: { type: integer }
+        minSessions: { type: integer, description: Privacy threshold }
+        insufficientData: { type: boolean, description: "Fewer sessions than the threshold; series are null" }
+        plays: { type: integer, description: Sessions started (play requested) }
+        starts: { type: integer, description: Sessions that reached first frame }
+        sessions: { type: integer, description: Sessions with at least 1 s watched }
+        exits:
+          type: object
+          required: [beforeStart, completed, content, quality]
+          properties:
+            beforeStart: { type: integer }
+            completed: { type: integer, description: "endReason completed, or reached the last 5 %" }
+            content: { type: integer, description: Left with no playback problem nearby }
+            quality: { type: integer, description: Left within 10 s of a rebuffer or error }
+        bucketSec: { type: integer }
+        hook30: { type: [number, "null"], description: Retention at 30 s }
+        hook60: { type: [number, "null"], description: Retention at 60 s }
+        avgViewDurationSec: { type: [number, "null"] }
+        avgPercentViewed: { type: [number, "null"] }
+        completionRate: { type: [number, "null"] }
+        retention: { type: [array, "null"], items: { type: number }, description: "Share of sessions watching, per bucket" }
+        replays: { type: [array, "null"], items: { type: number }, description: "Extra views per session, per bucket" }
+        skips: { type: [array, "null"], items: { type: number }, description: "Share of sessions that seeked past, per bucket" }
+        pauses: { type: [array, "null"], items: { type: integer }, description: "Pause count, per bucket" }
+        dropoffMoments:
+          type: array
+          description: Up to 5 buckets where most content exits happened (credits and quality exits excluded)
+          items:
+            type: object
+            required: [atSec, exits, share]
+            properties: { atSec: { type: integer }, exits: { type: integer }, share: { type: number } }
