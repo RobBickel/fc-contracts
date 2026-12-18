@@ -52,6 +52,23 @@ paths:
                   points:
                     type: array
                     items: { type: object, required: [atSec, share], properties: { atSec: { type: integer }, share: { type: number } } }
+  /v1/creator/titles/{titleId}/analytics:
+    get:
+      operationId: creatorAnalytics
+      summary: Creator analytics v1 for one title (docs/architecture.md §7.3–7.5)
+      description: |
+        Aggregates only. Below the privacy threshold (default 10 sessions) only totals are returned and every per-bucket
+        series is null. Series are per bucket (bucketSec: 1 s up to 10 min runtime, 5 s above).
+      parameters:
+        - { name: titleId, in: path, required: true, schema: { type: string } }
+        - { name: runtimeSec, in: query, required: true, description: The title's runtime from the catalog, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Creator report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatorReport" }
+        "400": { description: runtimeSec missing or not positive }
   /v1/reports/qoe:
     get:
       operationId: qoeSummary
