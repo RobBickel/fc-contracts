@@ -128,28 +128,51 @@ paths:
   /admin/v1/rails:
     get:
       operationId: listRails
-      summary: Rails in display order
+      summary: Rail definitions in home-screen order
       responses:
         "200":
-          description: Rails
+          description: Rail definitions
           content:
             application/json:
-              schema: { type: array, items: { $ref: "#/components/schemas/Rail" } }
+              schema: { type: array, items: { $ref: "#/components/schemas/RailDefinition" } }
         "401": { $ref: "#/components/responses/Problem" }
     put:
       operationId: setRails
-      summary: Replace the rails (order matters); unpublished titles in them are skipped when serving
+      summary: Replace the rail definitions (order is the home-screen order)
       requestBody:
         required: true
         content:
           application/json:
-            schema: { type: array, items: { $ref: "#/components/schemas/Rail" } }
+            schema: { type: array, items: { $ref: "#/components/schemas/RailDefinition" } }
       responses:
         "200":
-          description: Rails as stored
+          description: Rail definitions as stored
           content:
             application/json:
-              schema: { type: array, items: { $ref: "#/components/schemas/Rail" } }
+              schema: { type: array, items: { $ref: "#/components/schemas/RailDefinition" } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+  /admin/v1/rails/preview:
+    post:
+      operationId: previewRail
+      summary: Resolve a rail definition (saved or not) the way the home screen will, with how many titles match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RailDefinition" }
+      responses:
+        "200":
+          description: Ranked titles and the match count
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [matching, titles]
+                properties:
+                  matching: { type: integer, description: "Published titles that match the rule (capped at 10,000)" }
+                  matchingIsEstimate: { type: boolean }
+                  titles: { type: array, items: { $ref: "#/components/schemas/TitleRow" } }
         "400": { $ref: "#/components/responses/Problem" }
         "401": { $ref: "#/components/responses/Problem" }
 components:
@@ -209,10 +232,29 @@ components:
         actor: { type: string }
         reason: { type: string }
         ts: { type: string, format: date-time }
-    Rail:
+    RailDefinition:
       type: object
-      required: [id, name, titleIds]
+      description: |
+        A rail is a definition, not a hand-ordered list (architecture §6.1b). Collection rails match titles by rule;
+        editorial rails list titles by hand. Ranking orders the matches; pins hold titles at fixed positions. Only
+        published titles are ever shown, and a title can be in many rails. Non-personal: the same for every viewer.
+      required: [id, name, kind, ranking]
       properties:
         id: { type: string, pattern: "^[a-z0-9-]+$" }
         name: { type: string }
-        titleIds: { type: array, items: { type: string } }
+        kind: { type: string, enum: [collection, editorial] }
+        rule:
+          type: object
+          description: Collection rails. Genres match any of the list; types any of the list; years inclusive.
+          properties:
+            genres: { type: array, items: { type: string } }
+            types: { type: array, items: { type: string } }
+            yearFrom: { type: integer }
+            yearTo: { type: integer }
+        titleIds: { type: array, items: { type: string }, description: "Editorial rails, in editorial order" }
+        ranking: { type: string, enum: [trending, newest, most_completed, editorial], description: "trending = views over the last 30 days; most_completed needs enough viewing to measure; editorial = the titleIds order" }
+        pins:
+          type: array
+          items: { type: object, required: [titleId, position], properties: { titleId: { type: string }, position: { type: integer, minimum: 1 } } }
+        limit: { type: integer, minimum: 1, maximum: 100, default: 40, description: Titles shown on the home screen }
+        enabled: { type: boolean, default: true }
