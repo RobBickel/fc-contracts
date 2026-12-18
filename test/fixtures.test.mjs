@@ -60,3 +60,35 @@ test("heartbeat needs position and engagement; session_end needs a reason", () =
   assert.equal(v({ ...base, type: "session_end", endReason: "bored" }), false);
   assert.equal(v({ ...base, type: "heartbeat", positionSec: 1, engagement: "asleep" }), false);
 });
+
+// Artwork (catalog.yaml Title.artwork): paths are relative to the catalog document, so clients bundle or serve them
+// next to it. Budgets keep a TV app package small (Roku packages every image).
+const jpegSize = (buf) => {
+  for (let i = 2; i < buf.length;) {
+    if (buf[i] !== 0xff) return null;
+    const marker = buf[i + 1], len = buf.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xc3) return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+    i += 2 + len;
+  }
+  return null;
+};
+const artFile = (p) => readFileSync(new URL(`../fixtures/${p}`, import.meta.url));
+
+test("every title has 16:9 JPEG thumbnail and backdrop artwork within budget", () => {
+  for (const t of home.rails.flatMap((r) => r.titles)) {
+    assert.ok(t.artwork, `${t.id}: no artwork`);
+    for (const [kind, width, maxKb] of [["thumbnail", 512, 60], ["backdrop", 1280, 220]]) {
+      const buf = artFile(t.artwork[kind]);
+      const size = jpegSize(buf);
+      assert.ok(size, `${t.id} ${kind}: not a baseline/progressive JPEG`);
+      assert.deepEqual(size, { width, height: (width * 9) / 16 }, `${t.id} ${kind}`);
+      assert.ok(buf.length <= maxKb * 1024, `${t.id} ${kind}: ${Math.round(buf.length / 1024)} KB > ${maxKb} KB`);
+    }
+  }
+});
+
+test("frame-grab artwork from third-party films carries its credit", () => {
+  for (const t of home.rails.flatMap((r) => r.titles).filter((t) => t.synopsis.includes("Blender Foundation"))) {
+    assert.match(t.artwork.credit ?? "", /Blender Foundation.*CC BY/, t.id);
+  }
+});

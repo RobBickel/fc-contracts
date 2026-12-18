@@ -48,6 +48,15 @@ components:
         id: { type: string }
         name: { type: string }
         titles: { type: array, items: { $ref: "#/components/schemas/Title" } }
+    Artwork:
+      type: object
+      description: 16:9 JPEGs. Paths are relative to the catalog document (clients bundle or serve them next to it).
+      required: [thumbnail, backdrop]
+      additionalProperties: false
+      properties:
+        thumbnail: { type: string, format: uri-reference, description: "512x288, for rails" }
+        backdrop: { type: string, format: uri-reference, description: "1280x720, for the hero area; clients draw text over it, so it carries none" }
+        credit: { type: string, description: "Attribution the artwork licence requires (e.g. CC BY); clients show it with the backdrop" }
     Title:
       type: object
       required: [id, name, synopsis, year, durationSec, accent, stream]
@@ -57,7 +66,8 @@ components:
         synopsis: { type: string }
         year: { type: integer }
         durationSec: { type: integer, minimum: 1 }
-        accent: { type: string, pattern: "^#[0-9a-fA-F]{6}$", description: Tile colour until real artwork exists }
+        accent: { type: string, pattern: "^#[0-9a-fA-F]{6}$", description: "Brand colour for the title (placeholders, focus accents)" }
+        artwork: { $ref: "#/components/schemas/Artwork" }
         stream: { $ref: "#/components/schemas/Stream" }
     Stream:
       type: object

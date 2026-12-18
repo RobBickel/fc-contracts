@@ -14,6 +14,11 @@
           "stream": {
             "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
             "format": "hls"
+          },
+          "artwork": {
+            "thumbnail": "artwork/big-buck-bunny/thumb.jpg",
+            "backdrop": "artwork/big-buck-bunny/backdrop.jpg",
+            "credit": "Frame from Big Buck Bunny © Blender Foundation | peach.blender.org, CC BY 3.0"
           }
         },
         {
@@ -26,6 +31,11 @@
           "stream": {
             "url": "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd",
             "format": "dash"
+          },
+          "artwork": {
+            "thumbnail": "artwork/sintel/thumb.jpg",
+            "backdrop": "artwork/sintel/backdrop.jpg",
+            "credit": "Frame from Sintel © Blender Foundation | durian.blender.org, CC BY 3.0"
           }
         },
         {
@@ -38,6 +48,11 @@
           "stream": {
             "url": "https://storage.googleapis.com/shaka-demo-assets/tos-ttml/dash.mpd",
             "format": "dash"
+          },
+          "artwork": {
+            "thumbnail": "artwork/tears-of-steel/thumb.jpg",
+            "backdrop": "artwork/tears-of-steel/backdrop.jpg",
+            "credit": "Frame from Tears of Steel © Blender Foundation | mango.blender.org, CC BY 3.0"
           }
         }
       ]
@@ -56,6 +71,10 @@
           "stream": {
             "url": "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8",
             "format": "hls"
+          },
+          "artwork": {
+            "thumbnail": "artwork/angel-one-hls/thumb.jpg",
+            "backdrop": "artwork/angel-one-hls/backdrop.jpg"
           }
         },
         {
@@ -68,6 +87,10 @@
           "stream": {
             "url": "https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd",
             "format": "dash"
+          },
+          "artwork": {
+            "thumbnail": "artwork/angel-one-dash/thumb.jpg",
+            "backdrop": "artwork/angel-one-dash/backdrop.jpg"
           }
         },
         {
@@ -80,6 +103,10 @@
           "stream": {
             "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
             "format": "hls"
+          },
+          "artwork": {
+            "thumbnail": "artwork/bipbop/thumb.jpg",
+            "backdrop": "artwork/bipbop/backdrop.jpg"
           }
         },
         {
@@ -92,6 +119,10 @@
           "stream": {
             "url": "http://localhost:8091/frog-prince-ladder/manifest.mpd",
             "format": "dash"
+          },
+          "artwork": {
+            "thumbnail": "artwork/frog-prince-ladder/thumb.jpg",
+            "backdrop": "artwork/frog-prince-ladder/backdrop.jpg"
           }
         }
       ]
@@ -114,6 +145,10 @@
               "scheme": "clearkey",
               "licenseUrl": "http://localhost:8090/v1/license/clearkey"
             }
+          },
+          "artwork": {
+            "thumbnail": "artwork/frog-prince/thumb.jpg",
+            "backdrop": "artwork/frog-prince/backdrop.jpg"
           }
         }
       ]
