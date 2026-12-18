@@ -69,6 +69,30 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CreatorReport" }
         "400": { description: runtimeSec missing or not positive }
+  /v1/metrics/titles:
+    get:
+      operationId: titleMetrics
+      summary: Per-title rollup over a window, for the catalog's metrics read model
+      parameters:
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 365, default: 30 } }
+      responses:
+        "200":
+          description: One row per title with any sessions in the window
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [titleId, views, sessions]
+                  properties:
+                    titleId: { type: string }
+                    views: { type: integer, description: Sessions that reached first frame in the window }
+                    sessions: { type: integer, description: Sessions with at least 1 s watched }
+                    hook: { type: [number, "null"] }
+                    completion: { type: [number, "null"] }
+                    avgViewed: { type: [number, "null"], description: "Needs the runtime; null here (the catalog has it)" }
+                    problemRate: { type: [number, "null"] }
   /v1/reports/qoe:
     get:
       operationId: qoeSummary

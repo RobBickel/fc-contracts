@@ -15,14 +15,43 @@ security:
 paths:
   /admin/v1/titles:
     get:
-      operationId: listTitles
-      summary: Every title in every state
+      operationId: queryTitles
+      summary: Search, filter and sort titles, one page at a time (built for millions of titles)
+      description: |
+        Keyset pagination: pass the previous page's nextCursor to continue. Each row carries the title's metrics from the
+        read model (views over the last 30 days and percentages), refreshed from fc-qoe-ingest.
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: "Case-insensitive substring of the title name" }
+        - { name: status, in: query, schema: { type: array, items: { $ref: "#/components/schemas/Status" } }, style: form, explode: false, description: "Comma-separated" }
+        - { name: genre, in: query, schema: { type: string } }
+        - { name: type, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [updated, name, year, views30d, hook, completion], default: updated } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: cursor, in: query, schema: { type: string } }
       responses:
         "200":
-          description: Titles
+          description: One page
           content:
             application/json:
-              schema: { type: array, items: { $ref: "#/components/schemas/TitleRecord" } }
+              schema: { $ref: "#/components/schemas/TitlePage" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+  /admin/v1/facets:
+    get:
+      operationId: facets
+      summary: Counts by status and by genre, for filter controls (approximate above 10,000)
+      responses:
+        "200":
+          description: Facet counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total, status, genres]
+                properties:
+                  total: { type: integer }
+                  status: { type: object, additionalProperties: { type: integer } }
+                  genres: { type: object, additionalProperties: { type: integer } }
         "401": { $ref: "#/components/responses/Problem" }
   /admin/v1/titles/{id}:
     parameters:
@@ -137,6 +166,31 @@ components:
             properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string } }
   schemas:
     Status: { type: string, enum: [received, processing, failed, in_review, approved, rejected, published, unpublished, taken_down] }
+    TitleMetrics:
+      type: object
+      description: Read-model copy of fc-qoe-ingest's per-title rollup. Percentages are null below the privacy threshold.
+      required: [views30d]
+      properties:
+        views30d: { type: integer, description: Sessions that reached first frame in the last 30 days }
+        hook: { type: [number, "null"], description: Share still watching at 30 s }
+        completion: { type: [number, "null"] }
+        avgViewed: { type: [number, "null"], description: Average share of the runtime watched }
+        problemRate: { type: [number, "null"], description: Share of sessions that ended because of playback problems }
+        updatedAt: { type: string, format: date-time }
+    TitleRow:
+      allOf:
+        - { $ref: "#/components/schemas/TitleRecord" }
+        - type: object
+          properties:
+            metrics: { $ref: "#/components/schemas/TitleMetrics" }
+    TitlePage:
+      type: object
+      required: [items, total, totalIsEstimate]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/TitleRow" } }
+        nextCursor: { type: [string, "null"], description: "Opaque; absent or null on the last page" }
+        total: { type: integer, description: Matching titles (capped when counting would be slow) }
+        totalIsEstimate: { type: boolean, description: "True when total is a lower bound (e.g. 10,000+)" }
     TitleRecord:
       type: object
       required: [title, status, source, updatedAt]

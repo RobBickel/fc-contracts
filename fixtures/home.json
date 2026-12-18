@@ -19,7 +19,12 @@
             "thumbnail": "artwork/big-buck-bunny/thumb.jpg",
             "backdrop": "artwork/big-buck-bunny/backdrop.jpg",
             "credit": "Frame from Big Buck Bunny © Blender Foundation | peach.blender.org, CC BY 3.0"
-          }
+          },
+          "type": "short",
+          "genres": [
+            "Animation",
+            "Comedy"
+          ]
         },
         {
           "id": "sintel",
@@ -36,7 +41,13 @@
             "thumbnail": "artwork/sintel/thumb.jpg",
             "backdrop": "artwork/sintel/backdrop.jpg",
             "credit": "Frame from Sintel © Blender Foundation | durian.blender.org, CC BY 3.0"
-          }
+          },
+          "type": "short",
+          "genres": [
+            "Animation",
+            "Fantasy",
+            "Drama"
+          ]
         },
         {
           "id": "tears-of-steel",
@@ -53,7 +64,12 @@
             "thumbnail": "artwork/tears-of-steel/thumb.jpg",
             "backdrop": "artwork/tears-of-steel/backdrop.jpg",
             "credit": "Frame from Tears of Steel © Blender Foundation | mango.blender.org, CC BY 3.0"
-          }
+          },
+          "type": "short",
+          "genres": [
+            "Sci-Fi",
+            "Action"
+          ]
         }
       ]
     },
@@ -75,7 +91,11 @@
           "artwork": {
             "thumbnail": "artwork/angel-one-hls/thumb.jpg",
             "backdrop": "artwork/angel-one-hls/backdrop.jpg"
-          }
+          },
+          "type": "clip",
+          "genres": [
+            "Test"
+          ]
         },
         {
           "id": "angel-one-dash",
@@ -91,7 +111,11 @@
           "artwork": {
             "thumbnail": "artwork/angel-one-dash/thumb.jpg",
             "backdrop": "artwork/angel-one-dash/backdrop.jpg"
-          }
+          },
+          "type": "clip",
+          "genres": [
+            "Test"
+          ]
         },
         {
           "id": "bipbop",
@@ -107,7 +131,11 @@
           "artwork": {
             "thumbnail": "artwork/bipbop/thumb.jpg",
             "backdrop": "artwork/bipbop/backdrop.jpg"
-          }
+          },
+          "type": "clip",
+          "genres": [
+            "Test"
+          ]
         },
         {
           "id": "frog-prince-ladder",
@@ -123,7 +151,11 @@
           "artwork": {
             "thumbnail": "artwork/frog-prince-ladder/thumb.jpg",
             "backdrop": "artwork/frog-prince-ladder/backdrop.jpg"
-          }
+          },
+          "type": "clip",
+          "genres": [
+            "Test"
+          ]
         }
       ]
     },
@@ -149,7 +181,11 @@
           "artwork": {
             "thumbnail": "artwork/frog-prince/thumb.jpg",
             "backdrop": "artwork/frog-prince/backdrop.jpg"
-          }
+          },
+          "type": "short",
+          "genres": [
+            "Fantasy"
+          ]
         }
       ]
     }

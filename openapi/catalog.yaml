@@ -68,6 +68,8 @@ components:
         durationSec: { type: integer, minimum: 1 }
         accent: { type: string, pattern: "^#[0-9a-fA-F]{6}$", description: "Brand colour for the title (placeholders, focus accents)" }
         artwork: { $ref: "#/components/schemas/Artwork" }
+        type: { type: string, enum: [movie, series, episode, short, clip, live], description: "What kind of title (default movie)" }
+        genres: { type: array, items: { type: string }, description: "Genre names (Drama, Sci-Fi, ...); rails can be defined by them" }
         stream: { $ref: "#/components/schemas/Stream" }
     Stream:
       type: object
