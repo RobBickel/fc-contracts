@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (2026-12-18)
+
+Added (no breaking changes): `ingest.yaml` (fc-ingest's job status API and scan trigger) and
+`schemas/ingest-sidecar.schema.json` (watch-folder metadata overrides), architecture §6.1d.
+
 ## 0.2.0 (2026-12-17)
 
 Series and episodes (architecture §6.1c), availability windows, watch progress.

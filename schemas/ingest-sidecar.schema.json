@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fire-channel.dev/schemas/ingest-sidecar.schema.json",
+  "title": "Watch-folder sidecar",
+  "description": "Optional <video name>.json next to a video in a watch folder (architecture §6.1d). Every field overrides what fc-ingest would take from folder and file names. Unknown keys are errors, so a typo doesn't silently do nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "type": { "enum": ["movie", "episode", "short", "clip", "live"] },
+    "name": { "type": "string", "minLength": 1 },
+    "year": { "type": "integer", "minimum": 1870, "maximum": 2200 },
+    "synopsis": { "type": "string" },
+    "genres": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "season": { "type": "integer", "minimum": 0 },
+    "episode": { "type": "integer", "minimum": 1 },
+    "availableFrom": { "type": "string", "format": "date-time" },
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The series an episode belongs to (its own title)",
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "year": { "type": "integer", "minimum": 1870, "maximum": 2200 },
+        "synopsis": { "type": "string" },
+        "genres": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    }
+  }
+}

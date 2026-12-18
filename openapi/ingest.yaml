@@ -1,0 +1,96 @@
+openapi: 3.1.0
+info:
+  title: fire_channel Ingest API
+  version: 0.1.0
+  description: |
+    fc-ingest turns video files into published titles (architecture §6.1d in the hub). This is its status API: the jobs
+    it has run and a way to scan the watch folder now. Titles themselves are written through catalog-admin.yaml.
+  license: { name: PolyForm Noncommercial 1.0.0, identifier: PolyForm-Noncommercial-1.0.0 }
+servers:
+  - url: http://localhost:8098
+    description: Local development
+security:
+  - admin: []
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: Liveness
+      security: []
+      responses:
+        "200":
+          description: Healthy
+          content: { application/json: { schema: { type: object, properties: { status: { type: string } } } } }
+  /v1/jobs:
+    get:
+      operationId: listJobs
+      summary: Jobs, newest first
+      parameters:
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/JobStatus" } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+      responses:
+        "200":
+          description: Jobs
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Job" } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/jobs/{id}:
+    get:
+      operationId: getJob
+      summary: One job
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Job
+          content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/scan:
+    post:
+      operationId: scanNow
+      summary: Scan the watch folder now instead of waiting for the next poll
+      responses:
+        "202":
+          description: "Scanned; files that are new and settled were queued"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [queued]
+                properties: { queued: { type: integer } }
+        "401": { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    admin: { type: http, scheme: bearer, description: "The catalog's admin token (stage 1)" }
+  responses:
+    Problem:
+      description: Error, RFC 9457 problem details
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [type, title, status]
+            properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string } }
+  schemas:
+    JobStatus: { type: string, enum: [queued, running, done, failed] }
+    Job:
+      type: object
+      required: [id, source, path, status, attempts, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        source: { type: string, description: "watch:<name> for a watch folder" }
+        path: { type: string, description: Relative to the source's root }
+        titleId: { type: string, description: "The catalog title it creates or updates, once identified" }
+        status: { $ref: "#/components/schemas/JobStatus" }
+        step: { type: string, enum: [identify, probe, package, artwork, catalog, publish], description: "The step running, or where it stopped" }
+        plan: { type: string, enum: [remux, remux+audio, ladder], description: "Decision 003: as-is when the source allows" }
+        attempts: { type: integer, minimum: 0 }
+        error: { type: string }
+        sizeBytes: { type: integer }
+        durationSec: { type: number }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        timings:
+          type: object
+          additionalProperties: { type: integer, minimum: 0 }
+          description: Milliseconds per step (probeMs, packageMs, artworkMs, catalogMs)

@@ -1,6 +1,6 @@
 {
   "name": "@fire-channel/contracts",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "fire_channel API specs, event schemas and fixtures",
   "private": true,
   "files": [
@@ -15,7 +15,7 @@
     "./openapi/*": "./openapi/*"
   },
   "scripts": {
-    "lint": "redocly lint openapi/catalog.yaml openapi/catalog-admin.yaml openapi/drm.yaml openapi/qoe-ingest.yaml openapi/progress.yaml",
+    "lint": "redocly lint openapi/catalog.yaml openapi/catalog-admin.yaml openapi/drm.yaml openapi/qoe-ingest.yaml openapi/progress.yaml openapi/ingest.yaml",
     "test": "node --test test/"
   },
   "devDependencies": {
