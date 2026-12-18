@@ -1,0 +1,109 @@
+openapi: 3.1.0
+info:
+  title: fire_channel Watch Progress API
+  version: 0.1.0
+  description: |
+    Per-viewer watch progress (architecture §4 and §6.1c in the hub): where the viewer stopped, so they can resume, and
+    which episode of a series to play next. It records what the viewer did; it never recommends.
+    - Clients write a position on pause, on exit and every 30 s of playback. Progress is not derived from QoE events,
+      and QoE, royalty and recommendation data are never derived from it.
+    - Keyed by the viewer's accountRef (from the session token), visible only to that viewer, deletable by them, deleted
+      with the account, never shared.
+    - Episode order comes from the catalog's read API (catalog.yaml), so only released episodes are ever chosen.
+  license: { name: PolyForm Noncommercial 1.0.0, identifier: PolyForm-Noncommercial-1.0.0 }
+servers:
+  - url: http://localhost:8093
+    description: Local development
+security:
+  - viewer: []
+paths:
+  /v1/progress:
+    delete:
+      operationId: clearProgress
+      summary: Delete all of this viewer's progress
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/progress/{titleId}:
+    parameters:
+      - { name: titleId, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: reportProgress
+      summary: Record the viewer's position in a title (last write wins)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProgressReport" }
+      responses:
+        "204": { description: Recorded }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+    get:
+      operationId: getProgress
+      summary: Where the viewer is in a title
+      responses:
+        "200":
+          description: Progress
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Progress" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { description: Never watched }
+  /v1/progress/series/{seriesId}/next:
+    parameters:
+      - { name: seriesId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: nextEpisode
+      summary: The episode to play when the viewer opens a series (also used by series deep links)
+      description: |
+        first: the viewer hasn't watched it, so the first released episode (season 1, or the lowest season above 0).
+        resume: the most recently watched episode isn't finished, so resume it.
+        next: it is finished (95 % or past the credits marker), so the next released episode in season order.
+        caught_up: they finished the latest released episode; titleId is that episode, with nextReleaseAt if announced.
+      responses:
+        "200":
+          description: Episode to play
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NextEpisode" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { description: "Unknown series, or no released episodes" }
+components:
+  securitySchemes:
+    viewer: { type: http, scheme: bearer, description: "Viewer session token; the service derives accountRef from it" }
+  responses:
+    Problem:
+      description: Error, RFC 9457 problem details
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [type, title, status]
+            properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string } }
+  schemas:
+    ProgressReport:
+      type: object
+      required: [positionSec, durationSec]
+      additionalProperties: false
+      properties:
+        positionSec: { type: number, minimum: 0 }
+        durationSec: { type: number, exclusiveMinimum: 0 }
+    Progress:
+      type: object
+      required: [titleId, positionSec, durationSec, finished, updatedAt]
+      properties:
+        titleId: { type: string }
+        positionSec: { type: number, minimum: 0 }
+        durationSec: { type: number, exclusiveMinimum: 0 }
+        finished: { type: boolean, description: "Reached 95 % or the credits marker" }
+        updatedAt: { type: string, format: date-time }
+    NextEpisode:
+      type: object
+      required: [titleId, resumeSec, reason]
+      additionalProperties: false
+      properties:
+        titleId: { type: string }
+        resumeSec: { type: number, minimum: 0, description: "0 unless reason is resume" }
+        reason: { type: string, enum: [first, resume, next, caught_up] }
+        nextReleaseAt: { type: string, format: date-time }

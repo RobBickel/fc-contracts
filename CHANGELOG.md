@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.2.0 (2026-12-17)
+
+Series and episodes (architecture §6.1c), availability windows, watch progress.
+
+**Breaking (catalog.yaml):** `Title.stream` is no longer required for `type: series` (a series has no stream of its
+own). Clients must not assume every title in a rail is directly playable: opening a series plays the episode chosen by
+`progress.yaml` `GET /v1/progress/series/{id}/next`, or the first episode.
+
+Added:
+- `Title`: `seriesId`, `season`, `episode` (required for episodes), `availableFrom` / `availableUntil`, and the
+  read-only `series` summary (`airing`, counts, `lastReleasedAt`, `nextReleaseAt`).
+- `GET /v1/series/{id}` and `GET /v1/series/{id}/seasons/{season}`; responses' `max-age` never runs past the next
+  scheduled release.
+- Admin: `type` filter takes a list, `seriesId` filter, `episode` sort, `scheduled` on title records, 409 for a
+  duplicate season and episode number.
+- `progress.yaml`: per-viewer position, next episode (`first`, `resume`, `next`, `caught_up`), delete all.
+- `fixtures/series.json`: a test series built from the open movies.
+
+## 0.1.0
+
+Catalog, catalog admin, DRM and QoE ingest APIs; QoE event schema; home fixture.

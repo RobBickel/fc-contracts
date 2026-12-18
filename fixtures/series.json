@@ -1,0 +1,115 @@
+{
+  "_comment": "Test series for every client (architecture \u00a76.1c). The scheduled fourth episode is not in the read API until its availableFrom.",
+  "page": {
+    "series": {
+      "id": "open-movies",
+      "type": "series",
+      "name": "Open Movies",
+      "synopsis": "The Blender Foundation's open movies as a test series: three released episodes and one scheduled.",
+      "year": 2008,
+      "durationSec": 888,
+      "accent": "#3a6ea5",
+      "genres": [
+        "Animation"
+      ],
+      "artwork": {
+        "thumbnail": "artwork/big-buck-bunny/thumb.jpg",
+        "backdrop": "artwork/big-buck-bunny/backdrop.jpg",
+        "credit": "Frame from Big Buck Bunny \u00a9 Blender Foundation | peach.blender.org, CC BY 3.0"
+      },
+      "series": {
+        "airing": true,
+        "seasonCount": 1,
+        "episodeCount": 3,
+        "lastReleasedAt": "2026-12-01T17:00:00Z",
+        "nextReleaseAt": "2027-01-08T17:00:00Z"
+      }
+    },
+    "seasons": [
+      {
+        "season": 1,
+        "episodeCount": 3
+      }
+    ]
+  },
+  "seasons": [
+    {
+      "seriesId": "open-movies",
+      "season": 1,
+      "episodes": [
+        {
+          "id": "open-movies-s1e1",
+          "type": "episode",
+          "seriesId": "open-movies",
+          "season": 1,
+          "episode": 1,
+          "name": "Big Buck Bunny",
+          "synopsis": "Episode 1 of the Blender open movies, used as a test series.",
+          "year": 2008,
+          "durationSec": 635,
+          "accent": "#3a6ea5",
+          "genres": [
+            "Animation"
+          ],
+          "artwork": {
+            "thumbnail": "artwork/big-buck-bunny/thumb.jpg",
+            "backdrop": "artwork/big-buck-bunny/backdrop.jpg",
+            "credit": "Frame from Big Buck Bunny \u00a9 Blender Foundation | peach.blender.org, CC BY 3.0"
+          },
+          "stream": {
+            "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+            "format": "hls"
+          }
+        },
+        {
+          "id": "open-movies-s1e2",
+          "type": "episode",
+          "seriesId": "open-movies",
+          "season": 1,
+          "episode": 2,
+          "name": "Sintel",
+          "synopsis": "Episode 2 of the Blender open movies, used as a test series.",
+          "year": 2010,
+          "durationSec": 888,
+          "accent": "#3a6ea5",
+          "genres": [
+            "Animation"
+          ],
+          "artwork": {
+            "thumbnail": "artwork/sintel/thumb.jpg",
+            "backdrop": "artwork/sintel/backdrop.jpg",
+            "credit": "Frame from Sintel \u00a9 Blender Foundation | durian.blender.org, CC BY 3.0"
+          },
+          "stream": {
+            "url": "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd",
+            "format": "dash"
+          }
+        },
+        {
+          "id": "open-movies-s1e3",
+          "type": "episode",
+          "seriesId": "open-movies",
+          "season": 1,
+          "episode": 3,
+          "name": "Tears of Steel",
+          "synopsis": "Episode 3 of the Blender open movies, used as a test series.",
+          "year": 2012,
+          "durationSec": 734,
+          "accent": "#3a6ea5",
+          "genres": [
+            "Animation"
+          ],
+          "artwork": {
+            "thumbnail": "artwork/tears-of-steel/thumb.jpg",
+            "backdrop": "artwork/tears-of-steel/backdrop.jpg",
+            "credit": "Frame from Tears of Steel \u00a9 Blender Foundation | mango.blender.org, CC BY 3.0"
+          },
+          "stream": {
+            "url": "https://storage.googleapis.com/shaka-demo-assets/tos-ttml/dash.mpd",
+            "format": "dash"
+          }
+        }
+      ]
+    }
+  ]
+}

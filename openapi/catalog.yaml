@@ -1,8 +1,12 @@
 openapi: 3.1.0
 info:
   title: fire_channel Catalog API
-  version: 0.1.0
-  description: Home-screen rails and title metadata for every fire_channel client.
+  version: 0.2.0
+  description: |
+    Home-screen rails, title metadata, and series with their seasons and episodes, for every fire_channel client
+    (architecture §6.1c in the hub). Only titles that are published and inside their availability window are ever
+    returned. Responses carry `Cache-Control: max-age`, which never runs past the next scheduled release, so a new
+    episode appears on time on every device and CDN, and never early.
   license: { name: PolyForm Noncommercial 1.0.0, identifier: PolyForm-Noncommercial-1.0.0 }
 servers:
   - url: http://localhost:8080
@@ -14,6 +18,7 @@ paths:
     get:
       operationId: getHome
       summary: Home screen rails, in display order
+      description: Rails show series, never single episodes; the same for every viewer.
       responses:
         "200":
           description: Home screen
@@ -34,6 +39,33 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Title" }
         "404": { description: Unknown title }
+  /v1/series/{id}:
+    get:
+      operationId: getSeries
+      summary: A series and its seasons (released episodes only)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Series page
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SeriesPage" }
+        "404": { description: "Unknown series, or not live" }
+  /v1/series/{id}/seasons/{season}:
+    get:
+      operationId: getSeason
+      summary: One season's released episodes, in episode order
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: season, in: path, required: true, schema: { type: integer, minimum: 0 } }
+      responses:
+        "200":
+          description: Season
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Season" }
+        "404": { description: Unknown series or season }
 components:
   schemas:
     Home:
@@ -59,18 +91,63 @@ components:
         credit: { type: string, description: "Attribution the artwork licence requires (e.g. CC BY); clients show it with the backdrop" }
     Title:
       type: object
-      required: [id, name, synopsis, year, durationSec, accent, stream]
+      description: |
+        A movie, short, clip or live channel; a series (no stream of its own); or an episode of a series. Episodes
+        inherit their series' genres unless they set their own.
+      required: [id, name, synopsis, year, durationSec, accent]
       properties:
         id: { type: string, pattern: "^[a-z0-9-]+$" }
         name: { type: string }
         synopsis: { type: string }
         year: { type: integer }
-        durationSec: { type: integer, minimum: 1 }
+        durationSec: { type: integer, minimum: 1, description: "For a series, a typical episode's runtime" }
         accent: { type: string, pattern: "^#[0-9a-fA-F]{6}$", description: "Brand colour for the title (placeholders, focus accents)" }
         artwork: { $ref: "#/components/schemas/Artwork" }
-        type: { type: string, enum: [movie, series, episode, short, clip, live], description: "What kind of title (default movie)" }
+        type: { type: string, enum: [movie, series, episode, short, clip, live], default: movie, description: "What kind of title (default movie)" }
         genres: { type: array, items: { type: string }, description: "Genre names (Drama, Sci-Fi, ...); rails can be defined by them" }
         stream: { $ref: "#/components/schemas/Stream" }
+        seriesId: { type: string, description: "Episodes: the series they belong to" }
+        season: { type: integer, minimum: 0, description: "Episodes: season number; 0 holds specials" }
+        episode: { type: integer, minimum: 1, description: "Episodes: number within the season" }
+        availableFrom: { type: string, format: date-time, description: "Hidden before this time (scheduled release; licence window start)" }
+        availableUntil: { type: string, format: date-time, description: "Hidden from this time (licence window end)" }
+        series: { $ref: "#/components/schemas/SeriesSummary" }
+      allOf:
+        - if: { required: [type], properties: { type: { const: series } } }
+          else: { required: [stream] }
+        - if: { required: [type], properties: { type: { const: episode } } }
+          then: { required: [seriesId, season, episode] }
+    SeriesSummary:
+      type: object
+      description: Series only, computed by the catalog from its live episodes (read-only).
+      required: [airing, seasonCount, episodeCount]
+      properties:
+        airing: { type: boolean, description: "Has an announced next episode, or released one in the last 90 days" }
+        seasonCount: { type: integer, minimum: 0 }
+        episodeCount: { type: integer, minimum: 0, description: Released episodes }
+        lastReleasedAt: { type: string, format: date-time }
+        nextReleaseAt: { type: string, format: date-time, description: "The next scheduled episode, if one is announced" }
+    SeriesPage:
+      type: object
+      required: [series, seasons]
+      properties:
+        series: { $ref: "#/components/schemas/Title" }
+        seasons:
+          type: array
+          description: Seasons with at least one released episode, in order
+          items:
+            type: object
+            required: [season, episodeCount]
+            properties:
+              season: { type: integer, minimum: 0 }
+              episodeCount: { type: integer, minimum: 1 }
+    Season:
+      type: object
+      required: [seriesId, season, episodes]
+      properties:
+        seriesId: { type: string }
+        season: { type: integer, minimum: 0 }
+        episodes: { type: array, items: { $ref: "#/components/schemas/Title" } }
     Stream:
       type: object
       required: [url, format]

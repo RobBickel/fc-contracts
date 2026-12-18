@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: fire_channel Catalog Admin API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Administers the catalog (docs/architecture.md §6 in the hub): titles, their workflow status and history, and rails.
     The read API apps use is catalog.yaml; it only ever returns published titles. Stage 1 uses one admin token; roles
@@ -24,8 +24,9 @@ paths:
         - { name: q, in: query, schema: { type: string }, description: "Case-insensitive substring of the title name" }
         - { name: status, in: query, schema: { type: array, items: { $ref: "#/components/schemas/Status" } }, style: form, explode: false, description: "Comma-separated" }
         - { name: genre, in: query, schema: { type: string } }
-        - { name: type, in: query, schema: { type: string } }
-        - { name: sort, in: query, schema: { type: string, enum: [updated, name, year, views30d, hook, completion], default: updated } }
+        - { name: type, in: query, schema: { type: array, items: { type: string } }, style: form, explode: false, description: "Comma-separated (e.g. movie,series,short to leave episodes out)" }
+        - { name: seriesId, in: query, schema: { type: string }, description: "One series' episodes, any status or window" }
+        - { name: sort, in: query, schema: { type: string, enum: [updated, name, year, views30d, hook, completion, episode], default: updated }, description: "episode = season, then episode number" }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
         - { name: cursor, in: query, schema: { type: string } }
       responses:
@@ -70,6 +71,9 @@ paths:
     put:
       operationId: upsertTitle
       summary: Create a title (status received) or update its metadata (status unchanged)
+      description: |
+        An episode's seriesId must name a series (400); season and episode number are unique within a series (409).
+        A future availableFrom schedules the release: the title can be published now and stays hidden until then.
       requestBody:
         required: true
         content:
@@ -83,6 +87,7 @@ paths:
               schema: { $ref: "#/components/schemas/TitleRecord" }
         "400": { $ref: "#/components/responses/Problem" }
         "401": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
   /admin/v1/titles/{id}/transitions:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string } }
@@ -222,6 +227,7 @@ components:
         status: { $ref: "#/components/schemas/Status" }
         source: { type: string, description: "Where it came from: seed, admin, a watch folder, an upload source" }
         updatedAt: { type: string, format: date-time }
+        scheduled: { type: boolean, description: "Published but not yet available (availableFrom is in the future)" }
     Transition:
       type: object
       required: [titleId, to, actor, ts]
@@ -238,6 +244,8 @@ components:
         A rail is a definition, not a hand-ordered list (architecture §6.1b). Collection rails match titles by rule;
         editorial rails list titles by hand. Ranking orders the matches; pins hold titles at fixed positions. Only
         published titles are ever shown, and a title can be in many rails. Non-personal: the same for every viewer.
+        Rails show series, never single episodes (§6.1c): a series' views are its episodes' views, and "newest" ranks
+        a series by its latest released episode.
       required: [id, name, kind, ranking]
       properties:
         id: { type: string, pattern: "^[a-z0-9-]+$" }
