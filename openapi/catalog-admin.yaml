@@ -26,6 +26,7 @@ paths:
         - { name: genre, in: query, schema: { type: string } }
         - { name: type, in: query, schema: { type: array, items: { type: string } }, style: form, explode: false, description: "Comma-separated (e.g. movie,series,short to leave episodes out)" }
         - { name: seriesId, in: query, schema: { type: string }, description: "One series' episodes, any status or window" }
+        - { name: season, in: query, schema: { type: integer, minimum: 0 }, description: "With seriesId: one season's episodes" }
         - { name: sort, in: query, schema: { type: string, enum: [updated, name, year, views30d, hook, completion, episode], default: updated }, description: "episode = season, then episode number" }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
         - { name: cursor, in: query, schema: { type: string } }
@@ -130,6 +131,29 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Transition" } }
         "401": { $ref: "#/components/responses/Problem" }
+  /admin/v1/series/{id}/seasons:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: seriesSeasons
+      summary: Every season of a series with episode counts by release state (any status), for the series editor
+      responses:
+        "200":
+          description: Seasons in order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [season, episodes, released, scheduled]
+                  properties:
+                    season: { type: integer, minimum: 0 }
+                    episodes: { type: integer, description: All episodes, any status }
+                    released: { type: integer, description: "Published and available now" }
+                    scheduled: { type: integer, description: "Published, available later" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
   /admin/v1/rails:
     get:
       operationId: listRails

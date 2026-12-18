@@ -15,6 +15,7 @@ Added:
   scheduled release.
 - Admin: `type` filter takes a list, `seriesId` filter, `episode` sort, `scheduled` on title records, 409 for a
   duplicate season and episode number.
+- Admin: `GET /admin/v1/series/{id}/seasons` (counts by release state) and a `season` filter.
 - `progress.yaml`: per-viewer position, next episode (`first`, `resume`, `next`, `caught_up`), delete all.
 - `fixtures/series.json`: a test series built from the open movies.
 
